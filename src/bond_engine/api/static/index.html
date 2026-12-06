@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bond Ledger — high-precision bond pricing engine</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">Bond Ledger</div>
+    <div class="brand-sub">high-precision pricing engine</div>
+  </div>
+  <div class="nav" id="nav">
+    <button class="nav-item" data-page="price">Price</button>
+    <button class="nav-item" data-page="yield">Yield</button>
+    <button class="nav-item" data-page="analytics">Analytics</button>
+    <button class="nav-item" data-page="scenario">Scenario</button>
+    <button class="nav-item" data-page="batch">Batch</button>
+    <button class="nav-item" data-page="elasticity">Elasticity</button>
+  </div>
+  <div class="perforation" aria-hidden="true"></div>
+  <div class="sidebar-foot">decimal-exact DCF · no network dependency</div>
+</nav>
+
+<main class="main">
+  <div class="page-head">
+    <h1 class="page-title" id="page-title">Price a bond</h1>
+    <p class="page-dek" id="page-dek">Enter a bond's terms and a market snapshot to get its dirty price, clean price, accrued interest, and full cash-flow ledger.</p>
+  </div>
+
+  <!-- Calculator group: Price / Yield / Analytics / Scenario share one bond+market worksheet -->
+  <div class="layout-split" id="calc-layout">
+    <form class="worksheet" id="calc-form">
+      <h2>Bond terms</h2>
+
+      <div class="field-row two">
+        <div><label for="f-bond-id">Bond ID</label><input id="f-bond-id" required /></div>
+        <div><label for="f-currency">Currency</label><input id="f-currency" maxlength="3" required /></div>
+      </div>
+      <div class="field-row"><label for="f-issuer">Issuer</label><input id="f-issuer" required /></div>
+      <div class="field-row two">
+        <div><label for="f-face-value">Face value</label><input id="f-face-value" required /></div>
+        <div><label for="f-coupon-rate">Coupon rate</label><input id="f-coupon-rate" required /></div>
+      </div>
+      <div class="field-row"><label for="f-coupon-frequency">Coupon frequency</label><select id="f-coupon-frequency"></select></div>
+      <div class="field-row two">
+        <div><label for="f-issue-date">Issue date</label><input type="date" id="f-issue-date" required /></div>
+        <div><label for="f-maturity-date">Maturity date</label><input type="date" id="f-maturity-date" required /></div>
+      </div>
+      <div class="field-row"><label for="f-day-count">Day-count convention</label><select id="f-day-count"></select></div>
+      <div class="field-row"><label for="f-business-day">Business-day convention</label><select id="f-business-day"></select></div>
+      <div class="field-row two">
+        <div><label for="f-redemption">Redemption value</label><input id="f-redemption" value="100" /></div>
+        <div><label for="f-first-coupon">First coupon date (optional)</label><input type="date" id="f-first-coupon" /></div>
+      </div>
+
+      <div class="section-label">Market snapshot</div>
+      <div class="field-row two">
+        <div><label for="f-valuation-date">Valuation date</label><input type="date" id="f-valuation-date" required /></div>
+        <div><label for="f-settlement-date">Settlement date (optional)</label><input type="date" id="f-settlement-date" /></div>
+      </div>
+      <div class="field-row two">
+        <div><label for="f-flat-yield">Flat yield</label><input id="f-flat-yield" required /></div>
+        <div><label for="f-compounding">Compounding (optional)</label><input id="f-compounding" /></div>
+      </div>
+      <div class="field-row two">
+        <div>
+          <label for="f-holiday-market">Bundled holiday calendar (optional)</label>
+          <select id="f-holiday-market">
+            <option value="">None -- weekends only</option>
+            <option value="US">US federal holidays</option>
+          </select>
+        </div>
+        <div></div>
+      </div>
+
+      <div id="extra-fields"></div>
+
+      <div class="worksheet-actions">
+        <button type="submit" class="btn" id="calc-btn">Calculate price</button>
+        <button type="button" class="btn secondary" id="sample-btn">Load sample bond</button>
+      </div>
+      <p class="help-text" id="calc-help"></p>
+    </form>
+
+    <div class="ledger" id="ledger">
+      <div class="ledger-empty">Enter a bond and market snapshot, then calculate a price to see the cash-flow ledger.</div>
+    </div>
+  </div>
+
+  <!-- Batch page -->
+  <section id="page-batch" class="layout-split" hidden>
+    <form class="worksheet" id="batch-form">
+      <h2>Bonds (JSON array)</h2>
+      <textarea class="textarea-json" id="batch-bonds"></textarea>
+      <div class="section-label">Market snapshot</div>
+      <div class="field-row two">
+        <div><label for="b-valuation-date">Valuation date</label><input type="date" id="b-valuation-date" required /></div>
+        <div><label for="b-settlement-date">Settlement date (optional)</label><input type="date" id="b-settlement-date" /></div>
+      </div>
+      <div class="field-row two">
+        <div><label for="b-flat-yield">Flat yield</label><input id="b-flat-yield" required /></div>
+        <div>
+          <label for="b-holiday-market">Bundled holiday calendar (optional)</label>
+          <select id="b-holiday-market">
+            <option value="">None -- weekends only</option>
+            <option value="US">US federal holidays</option>
+          </select>
+        </div>
+      </div>
+      <div class="worksheet-actions">
+        <button type="submit" class="btn" id="batch-btn">Price batch</button>
+        <button type="button" class="btn secondary" id="batch-sample-btn">Load sample bonds</button>
+      </div>
+    </form>
+    <div class="ledger" id="batch-ledger">
+      <div class="ledger-empty">Paste or load a list of bonds, then price the batch to see per-bond results and cache timing.</div>
+    </div>
+  </section>
+
+  <!-- Elasticity page -->
+  <section id="page-elasticity" class="layout-split" hidden>
+    <form class="worksheet" id="elasticity-form">
+      <h2>Synthetic demand curve</h2>
+      <p class="help-text">This page always uses labeled synthetic demand data — never real market observations — per the engine's own data-source rule.</p>
+      <div class="field-row two">
+        <div><label for="e-base-price">Base price</label><input id="e-base-price" value="100" /></div>
+        <div><label for="e-base-quantity">Base quantity</label><input id="e-base-quantity" value="1000" /></div>
+      </div>
+      <div class="field-row"><label for="e-hint">Elasticity hint</label><input id="e-hint" value="-1.5" /></div>
+      <div class="field-row"><label for="e-points">Price points (comma-separated)</label><input id="e-points" value="90,95,100,105,110" /></div>
+      <div class="worksheet-actions">
+        <button type="submit" class="btn" id="elasticity-btn">Generate demand curve</button>
+      </div>
+    </form>
+    <div class="ledger" id="elasticity-ledger">
+      <div class="ledger-empty">Generate a synthetic demand curve to see its arc elasticity.</div>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
