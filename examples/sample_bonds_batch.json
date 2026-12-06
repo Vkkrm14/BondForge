@@ -1,0 +1,26 @@
+[
+  {
+    "bond_id": "BATCH-1",
+    "issuer": "Example Issuer A",
+    "currency": "USD",
+    "face_value": "100",
+    "coupon_rate": "0.05",
+    "coupon_frequency": "SEMI_ANNUAL",
+    "issue_date": "2024-01-01",
+    "maturity_date": "2029-01-01",
+    "day_count_convention": "THIRTY_360_BOND",
+    "business_day_convention": "MODIFIED_FOLLOWING"
+  },
+  {
+    "bond_id": "BATCH-2",
+    "issuer": "Example Issuer B",
+    "currency": "USD",
+    "face_value": "100",
+    "coupon_rate": "0.03",
+    "coupon_frequency": "ANNUAL",
+    "issue_date": "2024-01-01",
+    "maturity_date": "2034-01-01",
+    "day_count_convention": "ACT_365F",
+    "business_day_convention": "FOLLOWING"
+  }
+]
