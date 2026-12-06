@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=69.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bond-engine"
+version = "0.1.0"
+description = "High-Precision Bond Pricing Engine"
+requires-python = ">=3.11"
+# The pricing/scheduling/yield/analytics/demand core remains stdlib-only
+# (decimal, dataclasses) -- these two are the web UI's presentation layer
+# only, per CLAUDE.md's "keep financial logic independent of UI/API code."
+dependencies = [
+    "fastapi==0.165.1",
+    "uvicorn[standard]==0.55.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.3",
+    "hypothesis==6.112.2",
+    "pytest-cov==5.0.0",
+    "mypy==1.13.0",
+    "httpx==0.29.0",
+]
+
+[project.scripts]
+bond-engine = "bond_engine.api.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+explicit_package_bases = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+warn_return_any = true
+warn_unused_ignores = true
+no_implicit_optional = true
